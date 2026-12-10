@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Allow the "video" group to change the AMD GPU power cap without root.
+# Install as /etc/udev/rules.d/99-gpumode.rules and reload udev.
+
+# power1_cap lives on the amdgpu hwmon device
+ACTION=="add|change", SUBSYSTEM=="hwmon", ATTR{name}=="amdgpu", RUN+="/bin/sh -c 'chgrp video /sys%p/power1_cap && chmod 0660 /sys%p/power1_cap'"
+
+# power_dpm_force_performance_level lives on the PCI device
+ACTION=="add|change", SUBSYSTEM=="pci", DRIVERS=="amdgpu", ATTR{class}=="0x030000", RUN+="/bin/sh -c 'chgrp video /sys%p/power_dpm_force_performance_level && chmod 0660 /sys%p/power_dpm_force_performance_level'"

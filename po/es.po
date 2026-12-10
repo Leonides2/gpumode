@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+msgid ""
+msgstr ""
+"Project-Id-Version: gpumode 1.0.0\n"
+"PO-Revision-Date: 2026-12-09 00:00+0000\n"
+"Last-Translator: diego\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "GPU Mode"
+msgstr "Modo GPU"
+
+msgid "Rendimiento (152 W)"
+msgstr "Rendimiento (152 W)"
+
+msgid "Máximo (197 W)"
+msgstr "Máximo (197 W)"
+
+msgid "Eco (90 W)"
+msgstr "Eco (90 W)"
+
+msgid "Eco+ (38 W, 300-500 MHz)"
+msgstr "Eco+ (38 W, 300-500 MHz)"
+
+msgid "Idle (25 W, 300 MHz)"
+msgstr "Idle (25 W, 300 MHz)"
+
+msgid "Instalar permiso udev (ver README)"
+msgstr "Instalar permiso udev (ver README)"
+
+msgid "SIN PERMISO"
+msgstr "SIN PERMISO"
+
+msgid "SIN GPU"
+msgstr "SIN GPU"
