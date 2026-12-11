@@ -17,6 +17,8 @@ udevadm trigger --subsystem-match=pci
 # Apply immediately, without waiting for the next boot.
 for h in /sys/class/hwmon/hwmon*; do
     [ "$(cat "$h/name" 2>/dev/null)" = "amdgpu" ] || continue
+    # APUs (e.g. Raven/Picasso) expose no power1_cap; skip them.
+    [ -e "$h/power1_cap" ] || continue
     chgrp video "$h/power1_cap"
     chmod 0660 "$h/power1_cap"
 done

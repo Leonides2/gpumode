@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import org.kde.plasma.core as PlasmaCore
+import org.kde.kirigami as Kirigami
 
 // Small tachometer used next to the GPU clock.
 Item {
@@ -8,7 +8,7 @@ Item {
 
     property real value: 0
     property real maxValue: 1450
-    property color needleColor: PlasmaCore.Theme.textColor
+    property color needleColor: Kirigami.Theme.textColor
     property color trackColor: Qt.rgba(1, 1, 1, 0.2)
 
     implicitWidth: 44

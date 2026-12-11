@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 msgid ""
 msgstr ""
-"Project-Id-Version: gpumode 1.0.0\n"
-"PO-Revision-Date: 2026-12-09 00:00+0000\n"
+"Project-Id-Version: gpumode 1.2.0\n"
+"PO-Revision-Date: 2026-12-11 00:00+0000\n"
 "Last-Translator: diego\n"
 "Language-Team: Spanish\n"
 "Language: es\n"
@@ -14,26 +14,101 @@ msgstr ""
 msgid "GPU Mode"
 msgstr "Modo GPU"
 
-msgid "Rendimiento (152 W)"
-msgstr "Rendimiento (152 W)"
+msgid "Auto"
+msgstr "Auto"
 
-msgid "Máximo (197 W)"
-msgstr "Máximo (197 W)"
+msgid "Could not change mode (exit code %1)"
+msgstr "No se pudo cambiar el modo (código de salida %1)"
 
-msgid "Eco (90 W)"
-msgstr "Eco (90 W)"
+msgid "CPU"
+msgstr "CPU"
 
-msgid "Eco+ (38 W, 300-500 MHz)"
-msgstr "Eco+ (38 W, 300-500 MHz)"
+msgid "GPU"
+msgstr "GPU"
 
-msgid "Idle (25 W, 300 MHz)"
-msgstr "Idle (25 W, 300 MHz)"
+msgid "CPU cool (< 50 °C):"
+msgstr "CPU fría (< 50 °C):"
 
-msgid "Instalar permiso udev (ver README)"
-msgstr "Instalar permiso udev (ver README)"
+msgid "CPU hot (≥ 70 °C):"
+msgstr "CPU caliente (≥ 70 °C):"
 
-msgid "SIN PERMISO"
-msgstr "SIN PERMISO"
+msgid "CPU warm (50–70 °C):"
+msgstr "CPU templada (50–70 °C):"
 
-msgid "SIN GPU"
+msgid "Custom"
+msgstr "Personalizado"
+
+msgid "Dedicated GPU"
+msgstr "GPU dedicada"
+
+msgid "Driver decides (default)"
+msgstr "El driver decide (predeterminado)"
+
+msgid "Eco"
+msgstr "Eco"
+
+msgid "Eco+"
+msgstr "Eco+"
+
+msgid "General"
+msgstr "General"
+
+msgid "GPU cool (< 50 °C):"
+msgstr "GPU fría (< 50 °C):"
+
+msgid "GPU hot (≥ 70 °C):"
+msgstr "GPU caliente (≥ 70 °C):"
+
+msgid "GPU warm (50–70 °C):"
+msgstr "GPU templada (50–70 °C):"
+
+msgid "High"
+msgstr "Alto"
+
+msgid "Highest clocks all the time"
+msgstr "Relojes al máximo todo el tiempo"
+
+msgid "Idle"
+msgstr "Reposo"
+
+msgid "In a panel:"
+msgstr "En un panel:"
+
+msgid "Integrated GPU"
+msgstr "GPU integrada"
+
+msgid "Low"
+msgstr "Bajo"
+
+msgid "Lowest clocks, least power and heat"
+msgstr "Relojes mínimos, menos consumo y calor"
+
+msgid "Maximum"
+msgstr "Máximo"
+
+msgid "Memory %1 MHz"
+msgstr "Memoria %1 MHz"
+
+msgid "No AMD GPU found"
+msgstr "No se encontró GPU AMD"
+
+msgid "NO GPU"
 msgstr "SIN GPU"
+
+msgid "No write access to the DPM level. Run system/install-udev.sh with sudo."
+msgstr "Sin permiso para cambiar el nivel DPM. Ejecuta system/install-udev.sh con sudo."
+
+msgid "No write access to the power cap. Run system/install-udev.sh with sudo."
+msgstr "Sin permiso para cambiar el límite de potencia. Ejecuta system/install-udev.sh con sudo."
+
+msgid "Performance"
+msgstr "Rendimiento"
+
+msgid "Power cap %1 W"
+msgstr "Límite de potencia %1 W"
+
+msgid "Show GPU temperature next to the icon"
+msgstr "Mostrar la temperatura de la GPU junto al icono"
+
+msgid "Temperature colors"
+msgstr "Colores por temperatura"

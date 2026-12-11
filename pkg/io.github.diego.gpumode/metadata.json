@@ -3,20 +3,19 @@
     "KPlugin": {
         "Id": "io.github.diego.gpumode",
         "Name": "GPU Mode",
-        "Description": "Switch AMD GPU power profiles and see power, a clock tachometer and GPU/CPU temperature rings",
+        "Description": "Switch AMD GPU power modes (power cap on dedicated cards, DPM level on integrated APUs) and see clocks, power and GPU/CPU temperature. Works on the desktop and in panels.",
         "Icon": "preferences-system",
         "Category": "System",
         "License": "GPL-3.0-or-later",
-        "Version": "1.1.0",
+        "Version": "1.2.0",
         "EnabledByDefault": true,
         "Authors": [
             {
                 "Name": "diego"
             }
         ],
-        "ServiceTypes": [
-            "Plasma/Applet"
-        ]
+        "Description[es]": "Cambia el modo de energía de GPUs AMD (límite de potencia en tarjetas dedicadas, nivel DPM en APUs integradas) y muestra reloj, potencia y temperatura de GPU/CPU. Funciona en el escritorio y en paneles.",
+        "Name[es]": "Modo GPU"
     },
     "X-Plasma-API-Minimum-Version": "6.0"
 }

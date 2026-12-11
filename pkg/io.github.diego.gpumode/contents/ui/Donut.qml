@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
-import org.kde.plasma.core as PlasmaCore
+import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents
 
 // Donut gauge used for the temperature readouts.
@@ -58,14 +58,14 @@ Item {
         PlasmaComponents.Label {
             text: root.centerText
             font.bold: true
-            font.pixelSize: Math.round(PlasmaCore.Theme.defaultFont.pixelSize * 0.95)
+            font.pixelSize: Math.round(Kirigami.Theme.defaultFont.pixelSize * 0.95)
             anchors.horizontalCenter: parent.horizontalCenter
         }
 
         PlasmaComponents.Label {
             text: root.caption
             opacity: 0.75
-            font.pixelSize: Math.round(PlasmaCore.Theme.defaultFont.pixelSize * 0.7)
+            font.pixelSize: Math.round(Kirigami.Theme.defaultFont.pixelSize * 0.7)
             anchors.horizontalCenter: parent.horizontalCenter
         }
     }

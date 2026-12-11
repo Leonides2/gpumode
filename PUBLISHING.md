@@ -11,7 +11,7 @@ Crear cuenta en https://store.kde.org y confirmar el correo.
 1. Botón **Add Product**.
 2. Tipo: **Plasma Addons** → **Plasma 6 Applets**.
 3. Completar con `STORE.md` (título, descripciones, licencia GPL-3.0-or-later).
-4. Subir `dist/gpumode-1.1.0.tar.gz` como archivo del producto.
+4. Subir `dist/gpumode-1.2.0.tar.gz` como archivo del producto.
 5. Subir `icon.png` como imagen principal.
 6. Subir `screenshots/widget-idle.png` y `screenshots/widget-perf.png`.
 7. Publicar.
@@ -23,7 +23,7 @@ widgets** buscando "GPU Mode".
 
 ```sh
 mkdir -p /tmp/gpumode-test
-tar -C /tmp/gpumode-test -xzf dist/gpumode-1.1.0.tar.gz
+tar -C /tmp/gpumode-test -xzf dist/gpumode-1.2.0.tar.gz
 ls /tmp/gpumode-test          # metadata.json, contents/
 sh /tmp/gpumode-test/contents/scripts/gpumode-status.sh
 ```

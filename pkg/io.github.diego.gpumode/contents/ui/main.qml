@@ -1,50 +1,74 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls as QQC2
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.plasma.plasma5support as P5Support
-import org.kde.plasma.plasmoid 2.0
+import org.kde.plasma.plasmoid
+import org.kde.kirigami as Kirigami
 
 PlasmoidItem {
     id: root
 
-    Plasmoid.backgroundHints: PlasmaCore.Types.DefaultBackground
-    toolTipMainText: i18n("GPU Mode")
-    toolTipSubText: root.mode.toUpperCase() + " · " + root.sclkText + " MHz · "
-                    + root.pwrText + " W · GPU " + root.gpuTempText + "° · CPU "
-                    + root.cpuTempText + "°"
+    // In a panel show an icon (plus temperature) that opens a popup;
+    // on the desktop show the full widget directly.
+    readonly property bool inPanel: Plasmoid.formFactor === PlasmaCore.Types.Horizontal
+                                    || Plasmoid.formFactor === PlasmaCore.Types.Vertical
+    preferredRepresentation: inPanel ? compactRepresentation : fullRepresentation
 
+    Plasmoid.backgroundHints: PlasmaCore.Types.DefaultBackground | PlasmaCore.Types.ConfigurableBackground
+    Plasmoid.icon: Qt.resolvedUrl("../images/" + root.modeIcon(root.mode) + ".svg")
+
+    toolTipMainText: i18n("GPU Mode")
+    toolTipSubText: !root.available ? i18n("No AMD GPU found")
+                    : root.kindLabel() + " · " + root.modeTitle(root.mode) + " · " + root.sclkText + " MHz"
+                      + (root.pwrText !== "-" ? " · " + root.pwrText + " W" : "")
+                      + " · GPU " + root.gpuTempText + "° · CPU " + root.cpuTempText + "°"
+
+    // Status, filled by gpumode-status.sh.
+    property bool available: true
+    property string kind: ""            // "dedicated" | "integrated"
+    property var modes: []
+    property var caps: ({})             // dedicated only: mode -> watts
     property string mode: "?"
+    property string saved: ""
     property string sclkText: "--"
     property string sclkMaxText: "1450"
-    property string pwrText: "--"
+    property string mclkText: "-"
+    property string pwrText: "-"
     property string gpuTempText: "--"
     property string cpuTempText: "--"
-    property bool available: true
     property bool writable: false
     property string helper: ""
+
     property bool applying: false
-
-    readonly property bool canSwitch: root.writable || root.helper !== ""
-    readonly property string scripts: String(Qt.resolvedUrl(".")).replace(/^file:\/\//, "") + "../scripts/"
-
-    // The executable data engine only runs a command when its source is
-    // created, so every poll connects a fresh source with a unique name.
-    property string statusCmd: ""
-    property string applyCmd: ""
-    property int tick: 0
+    property string lastError: ""
     property bool restored: false
 
-    function modeIcon() {
-        switch (root.mode) {
+    readonly property bool canSwitch: root.writable || (root.kind === "dedicated" && root.helper !== "")
+    readonly property string scripts: String(Qt.resolvedUrl("../scripts/")).replace(/^file:\/\//, "")
+
+    // The executable engine runs a command only when its source is created,
+    // so every run uses a unique source name (a trailing shell comment).
+    property int tick: 0
+
+    function shq(s) {
+        return "'" + String(s).replace(/'/g, "'\\''") + "'"
+    }
+
+    function modeIcon(m) {
+        switch (m) {
         case "idle":
+        case "low":
             return "tree-full"
         case "eco2":
             return "tree-sparse"
         case "eco":
+        case "auto":
             return "tree-bare"
         case "perf":
+        case "high":
             return "flame-small"
         case "max":
             return "flame-big"
@@ -53,10 +77,42 @@ PlasmoidItem {
         }
     }
 
+    function modeTitle(m) {
+        switch (m) {
+        case "idle": return i18n("Idle")
+        case "eco2": return i18n("Eco+")
+        case "eco": return i18n("Eco")
+        case "perf": return i18n("Performance")
+        case "max": return i18n("Maximum")
+        case "low": return i18n("Low")
+        case "auto": return i18n("Auto")
+        case "high": return i18n("High")
+        case "custom": return i18n("Custom")
+        default: return "?"
+        }
+    }
+
+    function modeDescription(m) {
+        if (root.kind === "dedicated") {
+            const w = root.caps[m]
+            return w !== undefined ? i18n("Power cap %1 W", w) : ""
+        }
+        switch (m) {
+        case "low": return i18n("Lowest clocks, least power and heat")
+        case "auto": return i18n("Driver decides (default)")
+        case "high": return i18n("Highest clocks all the time")
+        default: return ""
+        }
+    }
+
+    function kindLabel() {
+        return root.kind === "integrated" ? i18n("Integrated GPU") : i18n("Dedicated GPU")
+    }
+
     function tempColor(text, cool, warm, hot) {
         const t = Number(text)
-        if (isNaN(t))
-            return PlasmaCore.Theme.disabledTextColor
+        if (text === "-" || text === "--" || isNaN(t))
+            return Kirigami.Theme.disabledTextColor
         if (t >= 70)
             return hot
         if (t >= 50)
@@ -74,11 +130,24 @@ PlasmoidItem {
                          Plasmoid.configuration.cpuWarm, Plasmoid.configuration.cpuHot)
     }
 
+    function statusMessage() {
+        if (root.lastError !== "")
+            return root.lastError
+        if (!root.available)
+            return i18n("No AMD GPU found")
+        if (!root.canSwitch)
+            return root.kind === "integrated"
+                ? i18n("No write access to the DPM level. Run system/install-udev.sh with sudo.")
+                : i18n("No write access to the power cap. Run system/install-udev.sh with sudo.")
+        return ""
+    }
+
     P5Support.DataSource {
         id: statusSource
         engine: "executable"
         connectedSources: []
         onNewData: function (sourceName, data) {
+            disconnectSource(sourceName)
             root.parse(data["stdout"] || "")
         }
     }
@@ -87,26 +156,48 @@ PlasmoidItem {
         id: applySource
         engine: "executable"
         connectedSources: []
+        // Fires when the command exits, however long pkexec waits.
         onNewData: function (sourceName, data) {
-            if (data["exit code"] !== 0)
-                console.warn("gpumode: apply failed:", data["stderr"])
+            disconnectSource(sourceName)
+            if (data["exit code"] !== 0) {
+                const err = String(data["stderr"] || "").trim()
+                root.lastError = err !== "" ? err : i18n("Could not change mode (exit code %1)", data["exit code"])
+                console.warn("gpumode: apply failed:", root.lastError)
+            } else {
+                root.lastError = ""
+            }
+            root.applying = false
+            applyWatchdog.stop()
+            root.refresh()
         }
     }
 
     function parse(text) {
         const lines = String(text).split("\n")
+        const newCaps = {}
+        let newModes = null
         for (let i = 0; i < lines.length; i++) {
             const idx = lines[i].indexOf("=")
             if (idx < 0)
                 continue
             const key = lines[i].substring(0, idx).trim()
             const value = lines[i].substring(idx + 1).trim()
-            if (key === "mode")
+            if (key.startsWith("cap_"))
+                newCaps[key.substring(4)] = value
+            else if (key === "modes")
+                newModes = value === "" ? [] : value.split(" ")
+            else if (key === "kind")
+                kind = value
+            else if (key === "mode")
                 mode = value
+            else if (key === "saved")
+                saved = value
             else if (key === "sclk")
                 sclkText = value
             else if (key === "sclkmax")
                 sclkMaxText = value
+            else if (key === "mclk")
+                mclkText = value
             else if (key === "pwr")
                 pwrText = value
             else if (key === "temp")
@@ -120,55 +211,49 @@ PlasmoidItem {
             else if (key === "helper")
                 helper = value
         }
-        if (available && !restored)
+        caps = newCaps
+        if (newModes !== null && newModes.join(" ") !== modes.join(" "))
+            modes = newModes
+        if (!restored) {
+            restored = true
             restoreSavedMode()
+        }
     }
 
-    // Re-apply the saved mode once after login. Direct sysfs writes do not
-    // survive a reboot and there is no system service in the user-only install.
+    // Re-apply the saved mode once after login: sysfs settings do not survive
+    // a reboot. Only with direct write access, so login never asks for a
+    // password through pkexec.
     function restoreSavedMode() {
-        if (mode === "unknown" || mode === "" || !canSwitch)
+        if (!available || !writable || saved === "" || saved === mode)
             return
-        restored = true
-        runSet(mode)
+        runSet(saved)
     }
 
     function refresh() {
-        if (root.statusCmd !== "")
-            statusSource.disconnectSource(root.statusCmd)
         root.tick++
-        root.statusCmd = "sh \"" + root.scripts + "gpumode-status.sh\" #" + root.tick
-        statusSource.connectSource(root.statusCmd)
+        statusSource.connectSource("sh " + shq(root.scripts + "gpumode-status.sh") + " #" + root.tick)
     }
 
     function runSet(newMode) {
         root.tick++
-        if (root.writable) {
-            root.applyCmd = "sh \"" + root.scripts + "gpumode-set.sh\" " + newMode + " #" + root.tick
-        } else {
-            root.applyCmd = "pkexec " + root.helper + " " + newMode + " #" + root.tick
-        }
-        applySource.connectSource(root.applyCmd)
+        root.applying = true
+        applyWatchdog.restart()
+        applySource.connectSource("sh " + shq(root.scripts + "gpumode-set.sh") + " " + shq(newMode) + " #" + root.tick)
     }
 
     function applyMode(newMode) {
-        if (applying || !canSwitch)
+        if (applying || !canSwitch || newMode === mode)
             return
-        applying = true
         runSet(newMode)
-        applyCleanup.start()
     }
 
     Component.onCompleted: root.refresh()
 
+    // Unblocks the UI if a command never reports back.
     Timer {
-        id: applyCleanup
-        interval: 1200
-        onTriggered: {
-            applySource.disconnectSource(root.applyCmd)
-            root.applying = false
-            root.refresh()
-        }
+        id: applyWatchdog
+        interval: 120000
+        onTriggered: root.applying = false
     }
 
     Timer {
@@ -178,127 +263,192 @@ PlasmoidItem {
         onTriggered: root.refresh()
     }
 
-    MouseArea {
-        anchors.fill: parent
+    compactRepresentation: MouseArea {
+        id: compact
+
+        readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
+        readonly property real iconSize: vertical ? width : height
+        readonly property bool showText: !vertical && Plasmoid.configuration.compactShowTemp && root.available
+
+        Layout.minimumWidth: vertical ? -1 : iconSize + (showText ? tempLabel.implicitWidth + Kirigami.Units.smallSpacing : 0)
+        Layout.minimumHeight: vertical ? width : -1
+
         acceptedButtons: Qt.LeftButton
-        onClicked: modeMenu.popup()
+        hoverEnabled: true
+        onClicked: root.expanded = !root.expanded
+
+        Image {
+            id: compactIcon
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            width: compact.iconSize
+            height: compact.iconSize
+            sourceSize.width: width
+            sourceSize.height: height
+            fillMode: Image.PreserveAspectFit
+            smooth: true
+            source: Qt.resolvedUrl("../images/" + root.modeIcon(root.mode) + ".svg")
+        }
+
+        PlasmaComponents.Label {
+            id: tempLabel
+            visible: compact.showText
+            anchors.left: compactIcon.right
+            anchors.leftMargin: Kirigami.Units.smallSpacing
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.gpuTempText + "°"
+            color: root.gpuColor()
+            font.bold: true
+        }
     }
 
-    ColumnLayout {
-        anchors.fill: parent
-        anchors.margins: 8
-        spacing: 4
+    fullRepresentation: Item {
+        id: full
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 6
+        readonly property real margin: root.inPanel ? 0 : Kirigami.Units.smallSpacing * 2
 
-            Image {
-                source: Qt.resolvedUrl("../images/" + root.modeIcon() + ".svg")
-                sourceSize.width: 26
-                sourceSize.height: 26
-                Layout.preferredWidth: 26
-                Layout.preferredHeight: 26
-                smooth: true
+        Layout.minimumWidth: Kirigami.Units.gridUnit * 11
+        Layout.preferredWidth: Kirigami.Units.gridUnit * 13
+        Layout.minimumHeight: content.implicitHeight + margin * 2
+        Layout.preferredHeight: content.implicitHeight + margin * 2
+
+        ColumnLayout {
+            id: content
+            anchors.fill: parent
+            anchors.margins: full.margin
+            spacing: Kirigami.Units.smallSpacing
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Kirigami.Units.smallSpacing * 2
+
+                Image {
+                    source: Qt.resolvedUrl("../images/" + root.modeIcon(root.mode) + ".svg")
+                    sourceSize.width: Kirigami.Units.iconSizes.medium
+                    sourceSize.height: Kirigami.Units.iconSizes.medium
+                    Layout.preferredWidth: Kirigami.Units.iconSizes.medium
+                    Layout.preferredHeight: Kirigami.Units.iconSizes.medium
+                    smooth: true
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 0
+
+                    PlasmaComponents.Label {
+                        Layout.fillWidth: true
+                        text: root.available ? root.modeTitle(root.mode).toUpperCase() : i18n("NO GPU")
+                        font.bold: true
+                        font.pixelSize: Math.round(Kirigami.Theme.defaultFont.pixelSize * 1.15)
+                        color: root.available ? Kirigami.Theme.textColor : Kirigami.Theme.negativeTextColor
+                        elide: Text.ElideRight
+                    }
+
+                    PlasmaComponents.Label {
+                        Layout.fillWidth: true
+                        visible: root.available
+                        text: root.kindLabel()
+                        opacity: 0.7
+                        font.pixelSize: Math.round(Kirigami.Theme.defaultFont.pixelSize * 0.8)
+                        elide: Text.ElideRight
+                    }
+                }
+
+                PlasmaComponents.BusyIndicator {
+                    visible: root.applying
+                    running: root.applying
+                    Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
+                    Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                visible: root.available
+                spacing: Kirigami.Units.smallSpacing * 2
+
+                Gauge {
+                    Layout.preferredWidth: 40
+                    Layout.preferredHeight: 40
+                    value: Number(root.sclkText) || 0
+                    maxValue: Number(root.sclkMaxText) || 1450
+                }
+
+                ColumnLayout {
+                    spacing: 0
+
+                    PlasmaComponents.Label {
+                        text: root.sclkText + " MHz"
+                        font.pixelSize: Math.round(Kirigami.Theme.defaultFont.pixelSize * 0.95)
+                    }
+
+                    // APUs report no power; show the memory clock instead.
+                    PlasmaComponents.Label {
+                        text: root.pwrText !== "-" ? root.pwrText + " W"
+                                                   : i18n("Memory %1 MHz", root.mclkText)
+                        opacity: 0.8
+                        font.pixelSize: Math.round(Kirigami.Theme.defaultFont.pixelSize * 0.8)
+                    }
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                }
+            }
+
+            RowLayout {
+                Layout.alignment: Qt.AlignHCenter
+                spacing: Kirigami.Units.gridUnit
+
+                Donut {
+                    visible: root.available
+                    value: Number(root.gpuTempText) || 0
+                    ringColor: root.gpuColor()
+                    centerText: root.gpuTempText + "°"
+                    caption: i18n("GPU")
+                }
+
+                Donut {
+                    value: Number(root.cpuTempText) || 0
+                    ringColor: root.cpuColor()
+                    centerText: root.cpuTempText + "°"
+                    caption: i18n("CPU")
+                }
+            }
+
+            Flow {
+                Layout.fillWidth: true
+                visible: root.available
+                spacing: Kirigami.Units.smallSpacing
+
+                Repeater {
+                    model: root.modes
+
+                    PlasmaComponents.ToolButton {
+                        required property string modelData
+
+                        text: root.modeTitle(modelData)
+                        icon.source: Qt.resolvedUrl("../images/" + root.modeIcon(modelData) + ".svg")
+                        checkable: false
+                        checked: root.mode === modelData
+                        enabled: root.canSwitch && !root.applying
+                        onClicked: root.applyMode(modelData)
+
+                        QQC2.ToolTip.text: root.modeDescription(modelData)
+                        QQC2.ToolTip.visible: hovered && QQC2.ToolTip.text !== ""
+                        QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+                    }
+                }
             }
 
             PlasmaComponents.Label {
-                text: root.available ? (root.canSwitch ? root.mode.toUpperCase()
-                                                      : i18n("SIN PERMISO")) : i18n("SIN GPU")
-                font.bold: true
-                font.pixelSize: Math.round(PlasmaCore.Theme.defaultFont.pixelSize * 1.15)
-                color: root.available && root.canSwitch ? PlasmaCore.Theme.textColor
-                                                        : PlasmaCore.Theme.negativeTextColor
                 Layout.fillWidth: true
-                elide: Text.ElideRight
-            }
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 6
-
-            Gauge {
-                Layout.preferredWidth: 40
-                Layout.preferredHeight: 40
-                value: Number(root.sclkText) || 0
-                maxValue: Number(root.sclkMaxText) || 1450
-            }
-
-            ColumnLayout {
-                spacing: 0
-
-                PlasmaComponents.Label {
-                    text: root.sclkText + " MHz"
-                    font.pixelSize: Math.round(PlasmaCore.Theme.defaultFont.pixelSize * 0.95)
-                }
-
-                PlasmaComponents.Label {
-                    text: root.pwrText + " W"
-                    opacity: 0.8
-                    font.pixelSize: Math.round(PlasmaCore.Theme.defaultFont.pixelSize * 0.8)
-                }
-            }
-
-            Item {
-                Layout.fillWidth: true
-            }
-        }
-
-        RowLayout {
-            Layout.alignment: Qt.AlignHCenter
-            spacing: 14
-
-            Donut {
-                value: Number(root.gpuTempText) || 0
-                ringColor: root.gpuColor()
-                centerText: root.gpuTempText + "°"
-                caption: i18n("GPU")
-            }
-
-            Donut {
-                value: Number(root.cpuTempText) || 0
-                ringColor: root.cpuColor()
-                centerText: root.cpuTempText + "°"
-                caption: i18n("CPU")
+                visible: text !== ""
+                text: root.statusMessage()
+                wrapMode: Text.WordWrap
+                color: Kirigami.Theme.negativeTextColor
+                font.pixelSize: Math.round(Kirigami.Theme.defaultFont.pixelSize * 0.8)
             }
         }
     }
-
-    PlasmaComponents.Menu {
-        id: modeMenu
-
-        PlasmaComponents.MenuItem {
-            text: i18n("Rendimiento (152 W)")
-            enabled: root.canSwitch
-            onTriggered: root.applyMode("perf")
-        }
-        PlasmaComponents.MenuItem {
-            text: i18n("Máximo (197 W)")
-            enabled: root.canSwitch
-            onTriggered: root.applyMode("max")
-        }
-        PlasmaComponents.MenuSeparator {}
-        PlasmaComponents.MenuItem {
-            text: i18n("Eco (90 W)")
-            enabled: root.canSwitch
-            onTriggered: root.applyMode("eco")
-        }
-        PlasmaComponents.MenuItem {
-            text: i18n("Eco+ (38 W, 300-500 MHz)")
-            enabled: root.canSwitch
-            onTriggered: root.applyMode("eco2")
-        }
-        PlasmaComponents.MenuItem {
-            text: i18n("Idle (25 W, 300 MHz)")
-            enabled: root.canSwitch
-            onTriggered: root.applyMode("idle")
-        }
-        PlasmaComponents.MenuItem {
-            text: i18n("Instalar permiso udev (ver README)")
-            visible: !root.canSwitch
-            enabled: false
-        }
-    }
-
 }
