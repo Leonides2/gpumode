@@ -1,0 +1,22 @@
+GPU Mode — authors and copyright
+================================
+
+Original author
+  diegodev9 — https://github.com/diegodev9/gpumode
+  GPU Mode 1.1.0 (December 2026): Plasma 6 widget, power-cap modes, gauges,
+  temperature rings, udev rule, icons and artwork.
+
+Maintainer of this fork
+  Leonides2 — https://github.com/Leonides2/gpumode
+  Changes since 1.1.0 (December 2026): integrated/dedicated GPU detection,
+  DPM-level modes for APUs, power caps derived from each card's limits,
+  panel support, mode buttons, settings page fixes, error reporting,
+  translation update, new plugin ID io.github.leonides2.gpumode.
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. See COPYING for the full text.
+
+This is a modified version of the original work. The full history of
+changes is available in the git log of the repository.

@@ -31,22 +31,37 @@ sh /tmp/gpumode-test/contents/scripts/gpumode-status.sh
 Instalación local sin tienda:
 
 ```sh
-cp -r pkg/io.github.diego.gpumode ~/.local/share/plasma/plasmoids/
+cp -r pkg/io.github.leonides2.gpumode ~/.local/share/plasma/plasmoids/
 systemctl --user restart plasma-plasmashell
 ```
 
 ## 4. Permisos que debe explicar la ficha
 
-El widget necesita escritura en `power1_cap`. Dos caminos:
+El widget necesita escritura en `power1_cap` (GPU dedicada) o en
+`power_dpm_force_performance_level` (GPU integrada/APU). Dos caminos:
 
 - `system/install-udev.sh` (recomendado): regla udev que da escritura al grupo
-  `video`, sin root y sin helper.
-- Helper `gpu-mode-set` en `PATH`, invocado con `pkexec` (paquete aparte).
+  `video` en ambos archivos, sin root y sin helper.
+- Solo GPUs dedicadas: helper `gpu-mode-set` en `PATH`, invocado con `pkexec`
+  (paquete aparte).
 
-Sin ninguno de los dos, el widget muestra `SIN PERMISO` y desactiva el menú.
-Eso es intencional: no falla en silencio.
+La carpeta `system/` no va dentro del paquete del widget, así que la ficha
+debe enlazar al repositorio y dar el comando `sudo sh system/install-udev.sh`.
+Sin permisos, los botones de modo quedan desactivados y el widget indica qué
+archivo necesita la regla udev. Eso es intencional: no falla en silencio.
 
-## 5. Actualizaciones
+## 5. Créditos (GPL)
+
+Esta versión es un fork de https://github.com/diegodev9/gpumode. Para cumplir
+la GPL y reconocer al autor original:
+
+- Mantener `COPYING`, el archivo `AUTHORS` y las líneas
+  `SPDX-FileCopyrightText` de los archivos fuente.
+- Mencionar a diegodev9 y el enlace al proyecto original en la ficha
+  (ya incluido en `STORE.md`).
+- Publicar siempre el enlace al código fuente.
+
+## 6. Actualizaciones
 
 Subir nueva versión al mismo producto y aumentar `Version` en
-`pkg/io.github.diego.gpumode/metadata.json` antes de correr `./build.sh`.
+`pkg/io.github.leonides2.gpumode/metadata.json` antes de correr `./build.sh`.

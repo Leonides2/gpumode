@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2026 diegodev9 (original author)
+# SPDX-FileCopyrightText: 2026 Leonides2
 # SPDX-License-Identifier: GPL-3.0-or-later
 # gpumode-set.sh <mode>
 #

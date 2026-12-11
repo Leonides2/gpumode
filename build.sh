@@ -1,11 +1,13 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2026 diegodev9 (original author)
+# SPDX-FileCopyrightText: 2026 Leonides2
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Build the publishable packages into dist/.
 set -e
 cd "$(dirname "$0")"
 
 VERSION=1.2.0
-ID=io.github.diego.gpumode
+ID=io.github.leonides2.gpumode
 
 # Translations
 for po in po/*.po; do

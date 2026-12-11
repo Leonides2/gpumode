@@ -141,7 +141,7 @@ Right click the widget → **Configure GPU Mode…**
 The scripts that the widget uses can be run directly:
 
 ```sh
-D=~/.local/share/plasma/plasmoids/io.github.diego.gpumode/contents/scripts
+D=~/.local/share/plasma/plasmoids/io.github.leonides2.gpumode/contents/scripts
 sh $D/gpumode-status.sh        # key=value status, read only
 sh $D/gpumode-set.sh low       # integrated: low | auto | high
 sh $D/gpumode-set.sh eco       # dedicated:  idle | eco2 | eco | perf | max
@@ -163,7 +163,7 @@ sh $D/gpumode-set.sh eco       # dedicated:  idle | eco2 | eco | perf | max
 ## Project layout
 
 ```
-pkg/io.github.diego.gpumode/   Plasma package (metadata, QML UI, scripts, icons)
+pkg/io.github.leonides2.gpumode/   Plasma package (metadata, QML UI, scripts, icons)
   contents/scripts/            gpumode-lib.sh (detection), -status.sh, -set.sh
   contents/ui/                 main.qml, Gauge.qml, Donut.qml, configGeneral.qml
   contents/config/             config schema and settings page
@@ -178,7 +178,7 @@ Build the packages with `sh build.sh`.
 ## Uninstall
 
 ```sh
-kpackagetool6 -t Plasma/Applet -r io.github.diego.gpumode
+kpackagetool6 -t Plasma/Applet -r io.github.leonides2.gpumode
 sudo rm /etc/udev/rules.d/99-gpumode.rules
 rm -rf ~/.config/gpumode
 ```
@@ -186,6 +186,8 @@ rm -rf ~/.config/gpumode
 ## Changelog
 
 ### 1.2.0
+- New plugin ID `io.github.leonides2.gpumode` for this fork. If you had the
+  original widget installed, remove it and add this one again.
 - Detects integrated vs dedicated GPUs; APUs get Low / Auto / High DPM modes.
 - Power caps computed from each card's limits instead of fixed wattages.
 - Panel support: compact icon with temperature that opens the full view.
@@ -197,11 +199,21 @@ rm -rf ~/.config/gpumode
 - udev rule also handles driver `bind` and any display-class device.
 
 ### 1.1.0
-- Initial Plasma 6 release.
+- Initial Plasma 6 release by diegodev9.
+
+## Credits
+
+GPU Mode was created by **[diegodev9](https://github.com/diegodev9/gpumode)**
+(version 1.1.0: the original widget, power-cap modes, gauges, temperature
+rings, udev rule and artwork). This repository is a fork maintained by
+**[Leonides2](https://github.com/Leonides2)**, which adds integrated GPU
+support, card-independent power caps, panel support and the other changes
+listed in the changelog. See `AUTHORS` for details.
 
 ## License
 
-GPL-3.0-or-later. See `COPYING`.
+GPL-3.0-or-later. See `COPYING`. This is a modified version of the original
+work, distributed under the same license.
 
 ---
 
@@ -228,3 +240,7 @@ sudo sh system/install-udev.sh
 ```
 
 Luego: Añadir widgets → **Modo GPU**, en el escritorio o en un panel.
+
+Creado originalmente por [diegodev9](https://github.com/diegodev9/gpumode);
+fork mantenido por [Leonides2](https://github.com/Leonides2). Licencia
+GPL-3.0-or-later.

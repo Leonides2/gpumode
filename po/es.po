@@ -1,9 +1,11 @@
+# SPDX-FileCopyrightText: 2026 diegodev9 (original author)
+# SPDX-FileCopyrightText: 2026 Leonides2
 # SPDX-License-Identifier: GPL-3.0-or-later
 msgid ""
 msgstr ""
 "Project-Id-Version: gpumode 1.2.0\n"
 "PO-Revision-Date: 2026-12-11 00:00+0000\n"
-"Last-Translator: diego\n"
+"Last-Translator: Leonides2\n"
 "Language-Team: Spanish\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"

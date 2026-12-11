@@ -1,7 +1,7 @@
 {
     "KPackageStructure": "Plasma/Applet",
     "KPlugin": {
-        "Id": "io.github.diego.gpumode",
+        "Id": "io.github.leonides2.gpumode",
         "Name": "GPU Mode",
         "Description": "Switch AMD GPU power modes (power cap on dedicated cards, DPM level on integrated APUs) and see clocks, power and GPU/CPU temperature. Works on the desktop and in panels.",
         "Icon": "preferences-system",
@@ -11,11 +11,17 @@
         "EnabledByDefault": true,
         "Authors": [
             {
-                "Name": "diego"
+                "Name": "Leonides2"
+            },
+            {
+                "Name": "diegodev9 (original author)",
+                "Name[es]": "diegodev9 (autor original)"
             }
         ],
         "Description[es]": "Cambia el modo de energía de GPUs AMD (límite de potencia en tarjetas dedicadas, nivel DPM en APUs integradas) y muestra reloj, potencia y temperatura de GPU/CPU. Funciona en el escritorio y en paneles.",
-        "Name[es]": "Modo GPU"
+        "Name[es]": "Modo GPU",
+        "Website": "https://github.com/Leonides2/gpumode",
+        "BugReportUrl": "https://github.com/Leonides2/gpumode/issues"
     },
     "X-Plasma-API-Minimum-Version": "6.0"
 }

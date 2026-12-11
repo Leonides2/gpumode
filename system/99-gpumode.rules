@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 diegodev9 (original author)
+# SPDX-FileCopyrightText: 2026 Leonides2
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Allow the "video" group to change the AMD GPU power cap without root.
 # Install as /etc/udev/rules.d/99-gpumode.rules and reload udev.
