@@ -5,8 +5,8 @@
 - **Título:** GPU Mode
 - **Categoría:** Plasma Addons → Plasma 6 Applets
 - **Licencia:** GPL-3.0-or-later
-- **Versión:** 1.2.0
-- **Archivo:** `dist/gpumode-1.2.0.tar.gz`
+- **Versión:** 1.2.1
+- **Archivo:** `dist/gpumode-1.2.1.tar.gz`
 - **Icono:** `icon.png` (256x256)
 - **Capturas:** `screenshots/widget-igpu.png`, `screenshots/panel-igpu.png`, `screenshots/widget-perf.png`
 - **Enlace al código:** https://github.com/Leonides2/gpumode
@@ -84,6 +84,14 @@ Probado en una Radeon RX 580 (Polaris 10) y en una APU Radeon Vega (Picasso).
 
 CRÉDITOS Y LICENCIA
 GPU Mode fue creado originalmente por diegodev9 (https://github.com/diegodev9/gpumode). Esta versión es un fork mantenido por Leonides2 que añade soporte para GPUs integradas, límites de potencia independientes del modelo, soporte para paneles y otras mejoras. Publicado bajo la GNU GPL v3 o posterior; código fuente en https://github.com/Leonides2/gpumode.
+```
+
+## Changelog para la tienda (1.2.1)
+
+```
+1.2.1 — Fixed a bug that made plasmashell use more and more CPU the longer
+the session stayed open, slowing down the desktop. Updating is recommended.
+Restart Plasma or log out and back in after updating.
 ```
 
 ## Changelog para la tienda (1.2.0)

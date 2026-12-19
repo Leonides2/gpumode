@@ -7,7 +7,7 @@
         "Icon": "preferences-system",
         "Category": "System",
         "License": "GPL-3.0-or-later",
-        "Version": "1.2.0",
+        "Version": "1.2.1",
         "EnabledByDefault": true,
         "Authors": [
             {

@@ -85,9 +85,9 @@ its place.
 From a release package:
 
 ```sh
-kpackagetool6 -t Plasma/Applet -i dist/gpumode-1.2.0.plasmoid
+kpackagetool6 -t Plasma/Applet -i dist/gpumode-1.2.1.plasmoid
 # to update an existing install:
-kpackagetool6 -t Plasma/Applet -u dist/gpumode-1.2.0.plasmoid
+kpackagetool6 -t Plasma/Applet -u dist/gpumode-1.2.1.plasmoid
 ```
 
 Or right click the desktop → **Add Widgets** → **Get New Widgets** →
@@ -185,6 +185,11 @@ rm -rf ~/.config/gpumode
 
 ## Changelog
 
+### 1.2.1
+
+- Fixed a bug that made `plasmashell` use more and more CPU the longer the
+  session stayed open, slowing down the desktop.
+
 ### 1.2.0
 - New plugin ID `io.github.leonides2.gpumode` for this fork. If you had the
   original widget installed, remove it and add this one again.
@@ -235,7 +240,7 @@ vista completa.
 Instalación rápida:
 
 ```sh
-kpackagetool6 -t Plasma/Applet -i dist/gpumode-1.2.0.plasmoid
+kpackagetool6 -t Plasma/Applet -i dist/gpumode-1.2.1.plasmoid
 sudo sh system/install-udev.sh
 ```
 

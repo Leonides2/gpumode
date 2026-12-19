@@ -6,7 +6,7 @@
 set -e
 cd "$(dirname "$0")"
 
-VERSION=1.2.0
+VERSION=1.2.1
 ID=io.github.leonides2.gpumode
 
 # Translations
