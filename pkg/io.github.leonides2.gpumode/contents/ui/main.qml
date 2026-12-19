@@ -52,7 +52,9 @@ PlasmoidItem {
     readonly property string scripts: String(Qt.resolvedUrl("../scripts/")).replace(/^file:\/\//, "")
 
     // The executable engine runs a command only when its source is created,
-    // so every run uses a unique source name (a trailing shell comment).
+    // so consecutive runs use different source names (a trailing shell comment).
+    // The names must be reused: DataSource.data keeps every key forever, and
+    // an ever-growing map ends up pinning plasmashell's main thread.
     property int tick: 0
 
     function shq(s) {
@@ -232,12 +234,12 @@ PlasmoidItem {
     }
 
     function refresh() {
-        root.tick++
+        root.tick = (root.tick + 1) % 16
         statusSource.connectSource("sh " + shq(root.scripts + "gpumode-status.sh") + " #" + root.tick)
     }
 
     function runSet(newMode) {
-        root.tick++
+        root.tick = (root.tick + 1) % 16
         root.applying = true
         applyWatchdog.restart()
         applySource.connectSource("sh " + shq(root.scripts + "gpumode-set.sh") + " " + shq(newMode) + " #" + root.tick)
